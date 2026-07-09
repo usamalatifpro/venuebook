@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum VenueType {
+  RESTAURANT
+  HOTEL
+  BAR
+}
+
+enum BookingStatus {
+  CONFIRMED
+  PENDING
+  CANCELLED
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      UserRole @default(USER)
+  createdAt DateTime @default(now())
+  bookings  Booking[]
+}
+
+model Venue {
+  id          String    @id @default(cuid())
+  name        String
+  type        VenueType
+  location    String
+  description String
+  capacity    Int
+  rating      Float     @default(4.5)
+  imageUrl    String
+  priceLabel  String
+  createdAt   DateTime  @default(now())
+  bookings    Booking[]
+}
+
+model Booking {
+  id              String        @id @default(cuid())
+  venueId         String
+  venue           Venue         @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  userId          String?
+  user            User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  guestName       String
+  guestEmail      String
+  date            DateTime
+  timeSlot        String?
+  partySize       Int           @default(1)
+  status          BookingStatus @default(CONFIRMED)
+  specialRequests String?
+  createdAt       DateTime      @default(now())
+
+  @@index([venueId, date])
+}
